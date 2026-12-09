@@ -1,0 +1,11 @@
+@Lavanderia_HostAddress = http://localhost:5182
+
+GET {{Lavanderia_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{Lavanderia_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
