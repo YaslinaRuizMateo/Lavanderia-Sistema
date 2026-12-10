@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209203924_MigracionInicial";
+    public override string LastMigrationId => "20261210195710_RelacionOrdenServicio";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -50,11 +50,86 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.Property<Guid>("Uuid")
-                    .HasColumnType("uuid");
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
                 b.HasKey("Id");
 
                 b.ToTable("OrdenesLavanderia");
+            });
+
+        modelBuilder.Entity("Lavanderia.Modules.Lavanderia.Entities.OrdenServicio", b =>
+            {
+                b.Property<int>("OrdenLavanderiaId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ServicioId")
+                    .HasColumnType("integer");
+
+                b.HasKey("OrdenLavanderiaId", "ServicioId");
+
+                b.HasIndex("ServicioId");
+
+                b.ToTable("OrdenServicios");
+            });
+
+        modelBuilder.Entity("Lavanderia.Modules.Servicios.Entities.Servicio", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Descripcion")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Nombre")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<decimal>("PrecioBase")
+                    .HasColumnType("numeric");
+
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
+
+                b.HasKey("Id");
+
+                b.ToTable("Servicios");
+            });
+
+        modelBuilder.Entity("Lavanderia.Modules.Lavanderia.Entities.OrdenServicio", b =>
+            {
+                b.HasOne("Lavanderia.Modules.Lavanderia.Entities.OrdenLavanderia", "OrdenLavanderia")
+                    .WithMany("OrdenServicios")
+                    .HasForeignKey("OrdenLavanderiaId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Lavanderia.Modules.Servicios.Entities.Servicio", "Servicio")
+                    .WithMany("OrdenServicios")
+                    .HasForeignKey("ServicioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("OrdenLavanderia");
+
+                b.Navigation("Servicio");
+            });
+
+        modelBuilder.Entity("Lavanderia.Modules.Lavanderia.Entities.OrdenLavanderia", b =>
+            {
+                b.Navigation("OrdenServicios");
+            });
+
+        modelBuilder.Entity("Lavanderia.Modules.Servicios.Entities.Servicio", b =>
+            {
+                b.Navigation("OrdenServicios");
             });
 #pragma warning restore 612, 618
     }

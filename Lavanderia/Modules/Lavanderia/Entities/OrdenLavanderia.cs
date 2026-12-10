@@ -7,4 +7,5 @@ public class OrdenLavanderia {
     public required string TipoServicio { get; set; }
     public double PesoKg { get; set; }
     public decimal PrecioTotal { get; set; }
+    public ICollection<OrdenServicio> OrdenServicios = [];
 }

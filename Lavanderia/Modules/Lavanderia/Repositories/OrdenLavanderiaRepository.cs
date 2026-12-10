@@ -1,5 +1,6 @@
 using Lavanderia.Data;
 using Lavanderia.Modules.Lavanderia.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Lavanderia.Modules.Lavanderia.Repositories;
 
@@ -7,16 +8,24 @@ public class OrdenLavanderiaRepository(AppDbContext dbContext) {
     public readonly AppDbContext _dbContext = dbContext;
 
     public List<OrdenLavanderia> ObtenerTodas() {
-        return _dbContext.OrdenesLavanderia.ToList();
+        return _dbContext.OrdenesLavanderia
+            .Include(o => o.OrdenServicios)
+            .ThenInclude(os => os.Servicio)
+            .ToList();
     }
 
-    public void Crear(OrdenLavanderia orden) {
+    public OrdenLavanderia Crear(OrdenLavanderia orden) {
         _dbContext.Add(orden);
         _dbContext.SaveChanges();
+
+        return orden;
     }
 
     public OrdenLavanderia? ObtenerPorUuid(Guid uuid) {
-        return _dbContext.OrdenesLavanderia.FirstOrDefault((o) => o.Uuid == uuid);
+        return _dbContext.OrdenesLavanderia
+            .Include(o => o.OrdenServicios)
+            .ThenInclude(os => os.Servicio)
+            .FirstOrDefault((o) => o.Uuid == uuid);
     }
 
     public bool Eliminar(Guid uuid) {

@@ -1,5 +1,4 @@
 using Lavanderia.Modules.Lavanderia.Dtos;
-using Lavanderia.Modules.Lavanderia.Entities;
 using Lavanderia.Modules.Lavanderia.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -29,21 +28,13 @@ public class LavanderiaController(OrdenLavanderiaService ordenLavanderiaService)
 
     [HttpPost]
     public IActionResult Crear(CrearOrdenLavanderiaDto ordenDto) {
-        if (string.IsNullOrWhiteSpace(ordenDto.NombreCliente) || string.IsNullOrWhiteSpace(ordenDto.TipoServicio)) {
-            return BadRequest(new { Message = "El nombre del cliente y el tipo de servicio no pueden estar vacíos." });
+        try {
+            var creada = _ordenLavanderiaService.Crear(ordenDto);
+            return Created($"/api/lavanderia/{creada.Uuid}", creada);
         }
-
-        var orden = new OrdenLavanderia {
-            Uuid = Guid.NewGuid(),
-            NombreCliente = ordenDto.NombreCliente,
-            TipoServicio = ordenDto.TipoServicio,
-            PesoKg = ordenDto.PesoKg,
-            PrecioTotal = ordenDto.PrecioTotal
-        };
-
-        _ordenLavanderiaService.Crear(orden);
-
-        return Created();
+        catch (Exception ex) {
+            return BadRequest(new { Message = ex.Message });
+        }
     }
 
     [HttpDelete("{uuid}")]
@@ -59,12 +50,20 @@ public class LavanderiaController(OrdenLavanderiaService ordenLavanderiaService)
 
     [HttpPatch("{uuid}")]
     public IActionResult ActualizarParcial(Guid uuid, ActualizarOrdenLavanderiaDto actualizarDto) {
-        var nombreCliente = actualizarDto.NombreCliente;
-        var tipoServicio = actualizarDto.TipoServicio;
-        var pesoKg = actualizarDto.PesoKg;
-        var precioTotal = actualizarDto.PrecioTotal;
+        if (actualizarDto.NombreCliente is null &&
+            actualizarDto.TipoServicio is null &&
+            actualizarDto.PesoKg is null &&
+            actualizarDto.PrecioTotal is null) {
+            return BadRequest(new { Message = "Debe enviar al menos un campo válido para actualizar." });
+        }
 
-        var actualizada = _ordenLavanderiaService.ActualizarParcial(uuid, nombreCliente, tipoServicio, pesoKg, precioTotal);
+        var actualizada = _ordenLavanderiaService.ActualizarParcial(
+            uuid,
+            actualizarDto.NombreCliente,
+            actualizarDto.TipoServicio,
+            actualizarDto.PesoKg,
+            actualizarDto.PrecioTotal
+        );
 
         if (!actualizada) {
             return NotFound(new { Message = "La orden de lavandería no se pudo actualizar." });
