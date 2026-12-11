@@ -1,14 +1,18 @@
-using Lavanderia.Modules.Lavanderia.Entities;
+using Lavanderia.Modules.Clientes.Entities;
 
 namespace Lavanderia.Modules.Servicios.Entities;
 
 public class Servicio {
-    public int Id { get; set; }
-    public Guid Uuid { get; set; }
-    public required string Nombre { get; set; }
-    public required string Descripcion { get; set; }
-    public decimal PrecioBase { get; set; }
+  public int Id { get; set; }
+  public Guid Uuid { get; set; }
+  public required string NombreCliente { get; set; }
+  public required string Prendas { get; set; }
+  public required string Telas { get; set; }
+  public int Cantidad { get; set; }
+  public required string TipoServicio { get; set; }
+  public required string Estado { get; set; }
+  public decimal Precio { get; set; }
 
-    public ICollection<OrdenServicio> OrdenServicios = [];
+  public int ClienteId { get; set; }
+  public Cliente Cliente { get; set; } = null!;
 }
-

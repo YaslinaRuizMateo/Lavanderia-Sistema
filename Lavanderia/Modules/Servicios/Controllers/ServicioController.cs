@@ -7,61 +7,63 @@ namespace Lavanderia.Modules.Servicios.Controllers;
 [ApiController]
 [Route("/api/servicios")]
 public class ServicioController(ServicioService servicioService) : ControllerBase {
-    private readonly ServicioService _servicioService = servicioService;
+  private readonly ServicioService _servicioService = servicioService;
 
-    [HttpGet]
-    public IActionResult ObtenerTodos() {
-        return Ok(_servicioService.ObtenerTodos());
+  [HttpGet]
+  public IActionResult FindAll() {
+    return Ok(_servicioService.FindAll());
+  }
+
+  [HttpGet("{uuid}")]
+  public IActionResult FindOne(Guid uuid) {
+    var servicio = _servicioService.FindOne(uuid);
+
+    if (servicio is null) {
+      return NotFound(new { Message = "Servicio no encontrado" });
     }
 
-    // http://localhost:3000/api/servicios/uuid-uuid-uuid-uuid-uuid
-    [HttpGet("{uuid}")]
-    public IActionResult ObtenerPorUuid(Guid uuid) {
-        var servicio = _servicioService.ObtenerPorUuid(uuid);
+    return Ok(servicio);
+  }
 
-        if (servicio is null) {
-            return NotFound(new { Message = "Servicio no encontrado" });
-        }
+  [HttpPost]
+  public IActionResult Create(ServicioCreateDto servicioDto) {
+    try {
+      var created = _servicioService.Create(servicioDto);
+      return Created($"/api/servicios/{created.Uuid}", created);
+    }
+    catch (Exception ex) {
+      return BadRequest(new { Message = ex.Message });
+    }
+  }
 
-        return Ok(servicio);
+  [HttpDelete("{uuid}")]
+  public IActionResult Delete(Guid uuid) {
+    var deleted = _servicioService.Delete(uuid);
+
+    if (!deleted) {
+      return NotFound(new { Message = "El servicio no se pudo eliminar." });
     }
 
-    [HttpPost]
-    public IActionResult Crear(ServicioCreateDto servicioDto) {
-        var creado = _servicioService.Crear(servicioDto);
-        return Created($"/api/servicios/{creado.Uuid}", creado);
+    return Ok();
+  }
+
+  [HttpPatch("{uuid}")]
+  public IActionResult Patch(Guid uuid, ServicioPatchDto patchServicioDto) {
+    var updated = _servicioService.Patch(
+      uuid,
+      patchServicioDto.NombreCliente,
+      patchServicioDto.Prendas,
+      patchServicioDto.Telas,
+      patchServicioDto.Cantidad,
+      patchServicioDto.TipoServicio,
+      patchServicioDto.Estado,
+      patchServicioDto.Precio
+    );
+
+    if (!updated) {
+      return NotFound(new { Message = "El servicio no se pudo actualizar." });
     }
 
-    [HttpDelete("{uuid}")]
-    public IActionResult Eliminar(Guid uuid) {
-        var eliminado = _servicioService.Eliminar(uuid);
-
-        if (!eliminado) {
-            return NotFound(new { Message = "El servicio no se pudo eliminar." });
-        }
-
-        return Ok();
-    }
-
-    [HttpPatch("{uuid}")]
-    public IActionResult ActualizarParcial(Guid uuid, ServicioPatchDto patchDto) {
-        if (patchDto.Nombre is null &&
-            patchDto.Descripcion is null &&
-            patchDto.PrecioBase is null) {
-            return BadRequest(new { Message = "Debe enviar al menos un campo válido para actualizar." });
-        }
-
-        var actualizado = _servicioService.ActualizarParcial(
-            uuid,
-            patchDto.Nombre,
-            patchDto.Descripcion,
-            patchDto.PrecioBase
-        );
-
-        if (!actualizado) {
-            return NotFound(new { Message = "El servicio no se pudo actualizar." });
-        }
-
-        return Ok();
-    }
+    return Ok();
+  }
 }
